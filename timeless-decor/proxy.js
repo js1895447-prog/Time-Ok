@@ -7,8 +7,8 @@ const COOKIE = 'admin_token';
 async function isValid(token) {
   if (!token || !process.env.AUTH_SECRET || process.env.AUTH_SECRET.length < 32) return false;
   try {
-    await jwtVerify(token, new TextEncoder().encode(process.env.AUTH_SECRET));
-    return true;
+    const { payload } = await jwtVerify(token, new TextEncoder().encode(process.env.AUTH_SECRET));
+    return payload.session === true;
   } catch {
     return false;
   }

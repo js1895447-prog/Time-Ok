@@ -2,7 +2,7 @@ import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 
 export const AUTH_COOKIE = 'admin_token';
-const MAX_AGE = 60 * 60 * 24 * 7; // 7 days
+const TOKEN_TTL = 60 * 60 * 24 * 7;
 
 function secretKey() {
   const secret = process.env.AUTH_SECRET;
@@ -13,17 +13,17 @@ function secretKey() {
 }
 
 export async function signToken(payload) {
-  return new SignJWT(payload)
+  return new SignJWT({ ...payload, session: true })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
-    .setExpirationTime(`${MAX_AGE}s`)
+    .setExpirationTime(`${TOKEN_TTL}s`)
     .sign(secretKey());
 }
 
 export async function verifyToken(token) {
   try {
     const { payload } = await jwtVerify(token, secretKey());
-    return payload;
+    return payload.session === true ? payload : null;
   } catch {
     return null;
   }
@@ -37,12 +37,12 @@ export async function getAdmin() {
   return verifyToken(token);
 }
 
-export function cookieOptions(maxAge = MAX_AGE) {
+export function cookieOptions(maxAge) {
   return {
     httpOnly: true,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
     path: '/',
-    maxAge,
+    ...(maxAge === undefined ? {} : { maxAge }),
   };
 }

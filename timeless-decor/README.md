@@ -168,7 +168,7 @@ Before committing, confirm `.env.local` is absent from `git diff --cached --name
 
 ## 9. Security notes
 
-- Passwords are hashed with bcrypt; sessions are signed JWTs in `httpOnly`, `sameSite=lax` cookies.
+- Passwords are hashed with bcrypt; sessions are signed JWTs in `httpOnly`, `sameSite=lax` browser-session cookies with no persistent cookie expiry. Signing out clears the cookie; there is no "Remember Me" option.
 - Every admin mutation and private admin API verifies the signed session itself, in addition to the proxy guarding `/admin` pages. Product, category, and settings reads are intentionally public.
 - All input is validated on the server with zod; the contact form has a honeypot and per-IP rate limiting. The rate limiter is in-memory, which is best-effort on serverless hosts. For heavy traffic add a shared store such as Upstash Redis.
 - Image uploads require an admin session, enforce a size/type allowlist, and check file signatures before storage.
