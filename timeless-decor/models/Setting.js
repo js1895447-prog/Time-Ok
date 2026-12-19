@@ -10,6 +10,11 @@ const SettingSchema = new Schema(
     key: { type: String, default: 'site', unique: true },
     businessName: String,
     tagline: String,
+    heroHeading: String,
+    heroDescription: String,
+    footerText: String,
+    promotionalText: String,
+    homepageSections: [{ type: String }],
     whatsappNumber: String, // digits only, with country code e.g. 919876543210
     phone: String,
     email: String,

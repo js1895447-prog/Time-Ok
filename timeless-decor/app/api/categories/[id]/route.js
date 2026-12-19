@@ -5,14 +5,15 @@ import Product from '@/models/Product';
 import { plain } from '@/lib/data';
 import { handleError, isObjectId, json, readJson, requireAdmin } from '@/lib/api';
 import { categoryUpdateSchema } from '@/lib/validators';
-import { deleteImages, removedPublicIds } from '@/lib/cloudinary';
+import { removedPublicIds } from '@/lib/cloudinary';
+import { deleteUnreferencedImages } from '@/lib/image-cleanup';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function PUT(request, { params }) {
   try {
-    const { error } = await requireAdmin();
+    const { error } = await requireAdmin({ roles: ['owner', 'manager'] });
     if (error) return error;
     const { id } = await params;
     if (!isObjectId(id)) return json({ error: 'Category not found.' }, 404);
@@ -26,7 +27,7 @@ export async function PUT(request, { params }) {
     category.set(data);
     await category.save();
 
-    if ('image' in data) await deleteImages(removedPublicIds(oldImages, data.image ? [data.image] : []));
+    if ('image' in data) await deleteUnreferencedImages(removedPublicIds(oldImages, data.image ? [data.image] : []));
 
     revalidatePath('/', 'layout');
     return json({ category: plain(category) });
@@ -37,7 +38,7 @@ export async function PUT(request, { params }) {
 
 export async function DELETE(_request, { params }) {
   try {
-    const { error } = await requireAdmin();
+    const { error } = await requireAdmin({ roles: ['owner', 'manager'] });
     if (error) return error;
     const { id } = await params;
     if (!isObjectId(id)) return json({ error: 'Category not found.' }, 404);
@@ -52,7 +53,7 @@ export async function DELETE(_request, { params }) {
     }
     const category = await Category.findByIdAndDelete(id);
     if (!category) return json({ error: 'Category not found.' }, 404);
-    if (category.image?.publicId) await deleteImages([category.image.publicId]);
+    if (category.image?.publicId) await deleteUnreferencedImages([category.image.publicId]);
 
     revalidatePath('/', 'layout');
     return json({ ok: true });

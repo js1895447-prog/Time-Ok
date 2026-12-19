@@ -4,7 +4,8 @@ import Setting from '@/models/Setting';
 import { getSettings } from '@/lib/data';
 import { handleError, json, readJson, requireAdmin } from '@/lib/api';
 import { settingsSchema } from '@/lib/validators';
-import { deleteImages, removedPublicIds } from '@/lib/cloudinary';
+import { removedPublicIds } from '@/lib/cloudinary';
+import { deleteUnreferencedImages } from '@/lib/image-cleanup';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,7 +20,7 @@ export async function GET() {
 
 export async function PUT(request) {
   try {
-    const { error } = await requireAdmin();
+    const { error } = await requireAdmin({ roles: ['owner'] });
     if (error) return error;
 
     const data = settingsSchema.parse(await readJson(request));
@@ -30,7 +31,7 @@ export async function PUT(request) {
 
     const oldImages = [before?.heroImage, before?.aboutImage].filter(Boolean);
     const newImages = [data.heroImage, data.aboutImage].filter(Boolean);
-    await deleteImages(removedPublicIds(oldImages, newImages));
+    await deleteUnreferencedImages(removedPublicIds(oldImages, newImages));
 
     revalidatePath('/', 'layout');
     return json({ settings: await getSettings() });

@@ -51,7 +51,7 @@ export async function GET(request) {
     await connectDB();
 
     const status = request.nextUrl.searchParams.get('status');
-    const filter = ['new', 'read', 'replied'].includes(status) ? { status } : {};
+    const filter = ['new', 'read', 'replied', 'contacted', 'interested', 'completed', 'rejected', 'closed'].includes(status) ? { status } : {};
     const [enquiries, counts] = await Promise.all([
       Enquiry.find(filter).sort({ createdAt: -1 }).limit(200).lean(),
       Enquiry.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),

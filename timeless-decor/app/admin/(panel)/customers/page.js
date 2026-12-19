@@ -34,7 +34,7 @@ export default function AdminCustomersPage() {
             <li key={customer._id} className="card-admin">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-lg font-medium">{customer.name}</p>
+                  <Link href={`/admin/customers/${encodeURIComponent(customer._id)}`} className="text-lg font-medium hover:text-bronze">{customer.name}</Link>
                   <p className="mt-1 text-xs text-charcoal-soft">Last enquiry {formatDate(customer.lastEnquiryAt)} · {customer.enquiryCount} {customer.enquiryCount === 1 ? 'enquiry' : 'enquiries'}</p>
                 </div>
                 <span className="border border-sand px-2 py-1 text-[0.65rem] uppercase tracking-wider">{customer.statuses?.includes('new') ? 'Has new enquiry' : 'Up to date'}</span>

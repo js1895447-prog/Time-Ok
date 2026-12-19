@@ -7,9 +7,10 @@ import { getCategories, getSettings, listProducts } from '@/lib/data';
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ searchParams }) {
-  const categories = searchParams?.category ? await getCategories() : [];
-  const cat = categories.find((c) => c.slug === searchParams?.category);
-  const title = cat ? cat.name : searchParams?.group === 'clocks' ? 'Wall Clocks' : searchParams?.group === 'decor' ? 'Wall Decor' : 'Our Collection';
+  const query = await searchParams;
+  const categories = query?.category ? await getCategories() : [];
+  const cat = categories.find((c) => c.slug === query?.category);
+  const title = cat ? cat.name : query?.group === 'clocks' ? 'Wall Clocks' : query?.group === 'decor' ? 'Wall Decor' : 'Our Collection';
   return {
     title,
     description: cat?.description || `Browse our ${title.toLowerCase()}: elegant wall clocks, wall art and decorative pieces for every home.`,
@@ -28,28 +29,29 @@ function pageHref(searchParams, page) {
 const str = (v) => (typeof v === 'string' ? v : '');
 
 export default async function CollectionPage({ searchParams }) {
+  const query = await searchParams;
   const [settings, categories, result] = await Promise.all([
     getSettings(),
     getCategories(),
     listProducts({
-      q: str(searchParams?.q),
-      category: str(searchParams?.category),
-      group: str(searchParams?.group),
-      sort: str(searchParams?.sort) || 'newest',
-      page: str(searchParams?.page) || 1,
+      q: str(query?.q),
+      category: str(query?.category),
+      group: str(query?.group),
+      sort: str(query?.sort) || 'newest',
+      page: str(query?.page) || 1,
       limit: 12,
-      minPrice: str(searchParams?.minPrice) ? Number(searchParams.minPrice) : undefined,
-      maxPrice: str(searchParams?.maxPrice) ? Number(searchParams.maxPrice) : undefined,
+      minPrice: str(query?.minPrice) ? Number(query.minPrice) : undefined,
+      maxPrice: str(query?.maxPrice) ? Number(query.maxPrice) : undefined,
     }),
   ]);
 
   const wa = { number: settings.whatsappNumber, businessName: settings.businessName, currency: settings.currency };
-  const activeCat = categories.find((c) => c.slug === searchParams?.category);
+  const activeCat = categories.find((c) => c.slug === query?.category);
   const heading = activeCat
     ? activeCat.name
-    : searchParams?.group === 'clocks'
+    : query?.group === 'clocks'
       ? 'Wall Clocks'
-      : searchParams?.group === 'decor'
+      : query?.group === 'decor'
         ? 'Wall Decor'
         : 'Our Collection';
 
@@ -81,7 +83,7 @@ export default async function CollectionPage({ searchParams }) {
 
           <p className="mt-8 text-sm text-charcoal-soft" aria-live="polite">
             {result.total} {result.total === 1 ? 'product' : 'products'}
-            {searchParams?.q ? ` for “${str(searchParams.q)}”` : ''}
+            {query?.q ? ` for “${str(query.q)}”` : ''}
           </p>
 
           {result.products.length === 0 ? (
@@ -114,7 +116,7 @@ export default async function CollectionPage({ searchParams }) {
           {result.pages > 1 && (
             <nav aria-label="Pagination" className="mt-14 flex items-center justify-center gap-2">
               {result.page > 1 && (
-                <Link href={pageHref(searchParams, result.page - 1)} className="btn-outline btn-sm">
+                <Link href={pageHref(query, result.page - 1)} className="btn-outline btn-sm">
                   Previous
                 </Link>
               )}
@@ -122,7 +124,7 @@ export default async function CollectionPage({ searchParams }) {
                 Page {result.page} of {result.pages}
               </span>
               {result.page < result.pages && (
-                <Link href={pageHref(searchParams, result.page + 1)} className="btn-outline btn-sm">
+                <Link href={pageHref(query, result.page + 1)} className="btn-outline btn-sm">
                   Next
                 </Link>
               )}

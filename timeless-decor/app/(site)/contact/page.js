@@ -10,9 +10,9 @@ export const metadata = {
 };
 
 export default async function ContactPage({ searchParams }) {
-  const settings = await getSettings();
-  const productName = typeof searchParams?.product === 'string' ? searchParams.product.slice(0, 150) : '';
-  const pid = typeof searchParams?.pid === 'string' && /^[a-f\d]{24}$/i.test(searchParams.pid) ? searchParams.pid : '';
+  const [settings, query] = await Promise.all([getSettings(), searchParams]);
+  const productName = typeof query?.product === 'string' ? query.product.slice(0, 150) : '';
+  const pid = typeof query?.pid === 'string' && /^[a-f\d]{24}$/i.test(query.pid) ? query.pid : '';
 
   return (
     <>

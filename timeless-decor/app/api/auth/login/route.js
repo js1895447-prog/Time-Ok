@@ -21,9 +21,9 @@ export async function POST(request) {
 
     const admin = await Admin.findOne({ email: email.toLowerCase() });
     const valid = await bcrypt.compare(password, admin ? admin.passwordHash : DUMMY_HASH);
-    if (!admin || !valid) return json({ error: 'Incorrect email or password.' }, 401);
+    if (!admin || admin.isActive === false || !valid) return json({ error: 'Incorrect email or password.' }, 401);
 
-    const token = await signToken({ sub: String(admin._id), email: admin.email, name: admin.name });
+    const token = await signToken({ sub: String(admin._id), email: admin.email, name: admin.name, role: admin.role || 'owner' });
     const res = json({ ok: true, name: admin.name });
     res.cookies.set(AUTH_COOKIE, token, cookieOptions());
     return res;

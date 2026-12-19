@@ -7,7 +7,7 @@ import { ArrowRight } from 'lucide-react';
 
 const ease = [0.22, 1, 0.36, 1];
 
-export default function Hero({ image }) {
+export default function Hero({ image, heading, description }) {
   const hasImage = Boolean(image?.url);
 
   return (
@@ -73,8 +73,7 @@ export default function Hero({ image }) {
             transition={{ duration: 0.9, delay: 0.1, ease }}
             className={`mt-7 font-serif text-[3.6rem] leading-[0.92] sm:text-7xl lg:text-[6.25rem] ${hasImage ? 'text-ivory' : 'text-cocoa'}`}
           >
-            Presence,
-            <span className="block italic text-bronze-light">by design.</span>
+            {heading || <>Presence,<span className="block italic text-bronze-light">by design.</span></>}
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 24 }}
@@ -82,7 +81,7 @@ export default function Hero({ image }) {
             transition={{ duration: 0.9, delay: 0.25, ease }}
             className={`mt-7 max-w-xl text-base leading-7 sm:text-lg ${hasImage ? 'text-ivory/80' : 'text-charcoal-soft'}`}
           >
-            Discover statement wall clocks and illuminated art selected to give every room a considered sense of character.
+            {description || 'Discover statement wall clocks and illuminated art selected to give every room a considered sense of character.'}
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 24 }}

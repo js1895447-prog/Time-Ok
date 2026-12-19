@@ -10,8 +10,14 @@ const EnquirySchema = new Schema(
     message: { type: String, required: true, maxlength: 2000 },
     product: { type: Schema.Types.ObjectId, ref: 'Product', default: null },
     productName: { type: String, default: '' },
-    status: { type: String, enum: ['new', 'read', 'replied'], default: 'new', index: true },
+    status: {
+      type: String,
+      enum: ['new', 'read', 'replied', 'contacted', 'interested', 'completed', 'rejected', 'closed'],
+      default: 'new',
+      index: true,
+    },
     adminNotes: { type: String, default: '', maxlength: 2000 },
+    followUpAt: { type: Date, default: null, index: true },
   },
   { timestamps: true }
 );

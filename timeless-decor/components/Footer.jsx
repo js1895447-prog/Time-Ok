@@ -106,9 +106,7 @@ export default function Footer({ settings }) {
 
         <div>
           <h2 className="font-sans text-xs font-medium uppercase tracking-[0.25em] text-bronze-light">Our Promise</h2>
-          <p className="mt-5 text-sm leading-relaxed text-ivory/60">
-            Quality pieces, honest prices and personal service from our family to yours.
-          </p>
+          <p className="mt-5 text-sm leading-relaxed text-ivory/60">{settings.footerText || 'Quality pieces, honest prices and personal service from our family to yours.'}</p>
           <Link href="/collection" className="btn-outline btn-sm mt-6 border-ivory/40 text-ivory">
             Browse collection
           </Link>

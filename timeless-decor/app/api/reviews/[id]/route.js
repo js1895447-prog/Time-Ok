@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const { error } = await requireAdmin();
+    const { error } = await requireAdmin({ roles: ['owner', 'manager'] });
     if (error) return error;
     await connectDB();
     const reviews = await Review.find().sort({ createdAt: -1 }).populate('product', 'name slug').lean();
@@ -21,7 +21,7 @@ export async function GET() {
 
 export async function PATCH(request, { params }) {
   try {
-    const { error } = await requireAdmin();
+    const { error } = await requireAdmin({ roles: ['owner', 'manager'] });
     if (error) return error;
     const { id } = await params;
     if (!isObjectId(id)) return json({ error: 'Review not found.' }, 404);

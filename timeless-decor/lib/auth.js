@@ -1,5 +1,7 @@
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
+import { connectDB } from '@/lib/db';
+import Admin from '@/models/Admin';
 
 export const AUTH_COOKIE = 'admin_token';
 const TOKEN_TTL = 60 * 60 * 24 * 7;
@@ -34,7 +36,18 @@ export async function getAdmin() {
   const cookieStore = await cookies();
   const token = cookieStore.get(AUTH_COOKIE)?.value;
   if (!token) return null;
-  return verifyToken(token);
+  const payload = await verifyToken(token);
+  if (!payload?.sub) return null;
+  await connectDB();
+  const account = await Admin.findById(payload.sub).select('name email role isActive').lean();
+  if (!account || account.isActive === false) return null;
+  return {
+    ...payload,
+    sub: String(account._id),
+    name: account.name,
+    email: account.email,
+    role: account.role || 'owner',
+  };
 }
 
 export function cookieOptions(maxAge) {

@@ -27,7 +27,7 @@ function hasImageSignature(buffer, contentType) {
 // Admin: upload one image to Cloudinary or local development storage.
 export async function POST(request) {
   try {
-    const { error } = await requireAdmin();
+    const { error } = await requireAdmin({ roles: ['owner', 'manager'] });
     if (error) return error;
 
     const form = await request.formData();
@@ -53,7 +53,7 @@ export async function POST(request) {
 // Admin: remove an image that was uploaded but never saved
 export async function DELETE(request) {
   try {
-    const { error } = await requireAdmin();
+    const { error } = await requireAdmin({ roles: ['owner', 'manager'] });
     if (error) return error;
     const { publicId } = await readJson(request);
     if (typeof publicId !== 'string' || !publicId) return json({ error: 'publicId is required.' }, 400);

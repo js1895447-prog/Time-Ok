@@ -10,6 +10,11 @@ const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const DEFAULT_SETTINGS = {
   businessName: process.env.NEXT_PUBLIC_BUSINESS_NAME || 'Timeless Decor',
   tagline: 'Elegant wall clocks and home decor, crafted for beautiful living.',
+  heroHeading: '',
+  heroDescription: '',
+  footerText: '',
+  promotionalText: '',
+  homepageSections: ['categories', 'featured', 'bestsellers', 'trending', 'newArrivals', 'mostViewed', 'reviews', 'experience', 'whyChooseUs', 'contact', 'banners', 'faqs'],
   whatsappNumber: process.env.WHATSAPP_NUMBER || '',
   phone: '',
   email: '',
@@ -60,13 +65,31 @@ export async function listProducts({
   minPrice,
   maxPrice,
   ids,
+  includeInactive = false,
+  status,
 } = {}) {
   await connectDB();
-  const filter = {};
+  const filter = includeInactive ? {} : { $or: [{ status: 'active' }, { status: { $exists: false } }] };
+  if (includeInactive && ['active', 'draft', 'archived'].includes(status)) filter.status = status;
 
   if (q && q.trim()) {
     const rx = new RegExp(escapeRegex(q.trim().slice(0, 80)), 'i');
-    filter.$or = [{ name: rx }, { modelNumber: rx }, { description: rx }, { shortDescription: rx }];
+    const categoryMatches = await Category.find({ name: rx }).distinct('_id');
+    const search = {
+      $or: [
+        { name: rx },
+        { modelNumber: rx },
+        { description: rx },
+        { shortDescription: rx },
+        ...(categoryMatches.length ? [{ category: { $in: categoryMatches } }] : []),
+      ],
+    };
+    if (filter.$or) {
+      filter.$and = [{ $or: filter.$or }, search];
+      delete filter.$or;
+    } else {
+      Object.assign(filter, search);
+    }
   }
 
   let categoryIds = null;
@@ -110,7 +133,10 @@ export async function listProducts({
 
 export async function getProductBySlug(slug) {
   await connectDB();
-  const doc = await Product.findOne({ slug }).populate('category', 'name slug group').lean();
+  const doc = await Product.findOne({
+    slug,
+    $or: [{ status: 'active' }, { status: { $exists: false } }],
+  }).populate('category', 'name slug group').lean();
   return doc ? plain(doc) : null;
 }
 
@@ -123,14 +149,15 @@ export async function getProductById(id) {
 export async function getRelatedProducts(product, limit = 4) {
   await connectDB();
   const categoryId = product.category?._id || product.category;
-  let related = await Product.find({ category: categoryId, _id: { $ne: product._id } })
+  const active = { $or: [{ status: 'active' }, { status: { $exists: false } }] };
+  let related = await Product.find({ ...active, category: categoryId, _id: { $ne: product._id } })
     .sort({ createdAt: -1 })
     .limit(limit)
     .populate('category', 'name slug group')
     .lean();
   if (related.length < limit) {
     const have = [product._id, ...related.map((r) => r._id)];
-    const more = await Product.find({ _id: { $nin: have } })
+    const more = await Product.find({ ...active, _id: { $nin: have } })
       .sort({ featured: -1, createdAt: -1 })
       .limit(limit - related.length)
       .populate('category', 'name slug group')

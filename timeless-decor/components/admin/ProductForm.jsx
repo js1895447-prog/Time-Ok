@@ -21,7 +21,12 @@ function toForm(product) {
     modelNumber: product?.modelNumber || '',
     category: product?.category?._id || product?.category || '',
     price: product?.price ?? '',
+    cost: product?.cost ?? '',
     stock: product?.stock ?? 0,
+    lowStockThreshold: product?.lowStockThreshold ?? 5,
+    status: product?.status || 'active',
+    seoTitle: product?.seoTitle || '',
+    seoDescription: product?.seoDescription || '',
     available: product?.available !== false,
     shortDescription: product?.shortDescription || '',
     description: product?.description || '',
@@ -73,7 +78,12 @@ export default function ProductForm({ product = null }) {
       modelNumber: form.modelNumber,
       category: form.category,
       price: form.price,
+      cost: form.cost,
       stock: form.stock,
+      lowStockThreshold: form.lowStockThreshold,
+      status: form.status,
+      seoTitle: form.seoTitle,
+      seoDescription: form.seoDescription,
       available: form.available,
       shortDescription: form.shortDescription,
       description: form.description,
@@ -123,6 +133,14 @@ export default function ProductForm({ product = null }) {
 
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
+            <label htmlFor="status" className="label">Product status</label>
+            <select id="status" className="input" value={form.status} onChange={(e) => set('status', e.target.value)}>
+              <option value="active">Active</option>
+              <option value="draft">Draft</option>
+              <option value="archived">Archived</option>
+            </select>
+          </div>
+          <div>
             <label htmlFor="category" className="label">
               Category *
             </label>
@@ -156,6 +174,16 @@ export default function ProductForm({ product = null }) {
             <label htmlFor="stock" className="label">Stock quantity</label>
             <input id="stock" type="number" min="0" step="1" className="input" value={form.stock} onChange={(e) => set('stock', e.target.value)} />
             {err('stock')}
+          </div>
+          <div>
+            <label htmlFor="cost" className="label">Unit cost (private)</label>
+            <input id="cost" type="number" min="0" step="any" className="input" value={form.cost} onChange={(e) => set('cost', e.target.value)} />
+            {err('cost')}
+          </div>
+          <div>
+            <label htmlFor="lowStockThreshold" className="label">Low-stock threshold</label>
+            <input id="lowStockThreshold" type="number" min="0" step="1" className="input" value={form.lowStockThreshold} onChange={(e) => set('lowStockThreshold', e.target.value)} />
+            {err('lowStockThreshold')}
           </div>
         </div>
 
@@ -214,6 +242,18 @@ export default function ProductForm({ product = null }) {
         </div>
         <ImageUploader images={form.images} onChange={(imgs) => set('images', imgs)} max={10} hint="Up to 10 images · JPG, PNG or WebP · large photos are resized automatically" />
         {err('images')}
+      </section>
+
+      <section className="card-admin space-y-5">
+        <h2 className="text-2xl">Search engine preview</h2>
+        <div>
+          <label htmlFor="seoTitle" className="label">SEO title</label>
+          <input id="seoTitle" className="input" maxLength={120} value={form.seoTitle} onChange={(e) => set('seoTitle', e.target.value)} placeholder="Defaults to product name" />
+        </div>
+        <div>
+          <label htmlFor="seoDescription" className="label">SEO description</label>
+          <textarea id="seoDescription" rows={3} className="input resize-y" maxLength={300} value={form.seoDescription} onChange={(e) => set('seoDescription', e.target.value)} placeholder="Defaults to the product description" />
+        </div>
       </section>
 
       <section className="card-admin space-y-5">

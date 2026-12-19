@@ -8,6 +8,8 @@ import PageHeader, { Notice } from '@/components/admin/PageHeader';
 import ClockLoader, { Spinner } from '@/components/ClockLoader';
 import { api } from '@/lib/client-api';
 import { formatPrice } from '@/lib/format';
+import { Copy } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
 
 export default function AdminProductsPage() {
   const [data, setData] = useState(null);
@@ -18,12 +20,16 @@ export default function AdminProductsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState('');
+  const searchParams = useSearchParams();
+  const featuredOnly = searchParams.get('view') === 'featured';
 
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
       const params = new URLSearchParams({ limit: '15', page: String(page) });
+      params.set('admin', 'true');
+      if (featuredOnly) params.set('featured', 'true');
       if (query) params.set('q', query);
       setData(await api(`/api/products?${params}`));
     } catch (err) {
@@ -31,7 +37,7 @@ export default function AdminProductsPage() {
     } finally {
       setLoading(false);
     }
-  }, [page, query]);
+  }, [page, query, featuredOnly]);
 
   useEffect(() => {
     load();
@@ -64,7 +70,7 @@ export default function AdminProductsPage() {
   }
 
   async function remove(p) {
-    if (!window.confirm(`Delete “${p.name}”? This also removes its images and cannot be undone.`)) return;
+    if (!window.confirm(`Delete “${p.name}”? This cannot be undone.`)) return;
     setBusyId(p._id);
     try {
       await api(`/api/products/${p._id}`, { method: 'DELETE' });
@@ -77,9 +83,21 @@ export default function AdminProductsPage() {
     }
   }
 
+  async function duplicate(p) {
+    setBusyId(p._id);
+    try {
+      await api(`/api/products/${p._id}/duplicate`, { method: 'POST' });
+      await load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusyId('');
+    }
+  }
+
   return (
     <>
-      <PageHeader title="Products" description="Add, edit or remove products. Changes appear on the website straight away.">
+      <PageHeader title={featuredOnly ? 'Featured Products' : 'Products'} description="Manage catalogue details, publishing status, stock and pricing.">
         <Link href="/admin/products/new" className="btn-primary btn-sm gap-2">
           <Plus size={15} /> Add product
         </Link>
@@ -111,13 +129,14 @@ export default function AdminProductsPage() {
           </div>
         ) : (
           <div className={`overflow-x-auto ${loading ? 'opacity-60' : ''}`}>
-            <table className="w-full min-w-[640px] text-left text-sm">
+            <table className="w-full min-w-[820px] text-left text-sm">
               <thead className="border-b border-sand text-xs uppercase tracking-[0.14em] text-charcoal-soft">
                 <tr>
                   <th className="px-4 py-3 font-medium">Product</th>
                   <th className="px-4 py-3 font-medium">Category</th>
                   <th className="px-4 py-3 font-medium">Price</th>
                   <th className="px-4 py-3 font-medium">Inventory</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
                   <th className="px-4 py-3 text-center font-medium">Featured</th>
                   <th className="px-4 py-3 text-right font-medium">Actions</th>
                 </tr>
@@ -149,6 +168,11 @@ export default function AdminProductsPage() {
                         <span className="text-xs text-charcoal-soft">{p.stock} in stock</span>
                       )}
                     </td>
+                    <td className="px-4 py-3">
+                      <span className={`rounded-full px-2.5 py-1 text-[0.62rem] uppercase tracking-wider ${p.status === 'archived' ? 'bg-stone-100 text-stone-600' : p.status === 'draft' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}`}>
+                        {p.status || 'active'}
+                      </span>
+                    </td>
                     <td className="px-4 py-3 text-center">
                       <button
                         type="button"
@@ -163,6 +187,9 @@ export default function AdminProductsPage() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-1">
+                        <button type="button" onClick={() => duplicate(p)} disabled={busyId === p._id} className="p-2 text-charcoal hover:text-bronze disabled:opacity-50" aria-label={`Duplicate ${p.name}`}>
+                          <Copy size={16} />
+                        </button>
                         <Link href={`/admin/products/${p._id}`} className="p-2 text-charcoal hover:text-bronze" aria-label={`Edit ${p.name}`}>
                           <Pencil size={17} />
                         </Link>

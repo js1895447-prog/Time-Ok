@@ -27,7 +27,12 @@ export const productSchema = z.object({
   description: z.string().trim().min(10, 'Please add a description (at least 10 characters)').max(5000),
   shortDescription: z.string().trim().max(200, 'Keep the short description under 200 characters').optional(),
   price: nullableNumber('Price').optional(),
+  cost: nullableNumber('Cost').optional(),
   stock: z.preprocess((v) => (v === '' || v == null ? 0 : Number(v)), z.number().int().min(0).max(1000000)).optional(),
+  lowStockThreshold: z.preprocess((v) => (v === '' || v == null ? 5 : Number(v)), z.number().int().min(0).max(1000000)).optional(),
+  status: z.enum(['active', 'draft', 'archived']).optional(),
+  seoTitle: z.string().trim().max(120).optional(),
+  seoDescription: z.string().trim().max(300).optional(),
   available: z.boolean().optional(),
   images: z.array(imageSchema).max(10, 'Maximum 10 images').optional(),
   specifications: z
@@ -72,15 +77,23 @@ export const enquirySchema = z.object({
 });
 
 export const enquiryStatusSchema = z.object({
-  status: z.enum(['new', 'read', 'replied']).optional(),
+  status: z.enum(['new', 'read', 'replied', 'contacted', 'interested', 'completed', 'rejected', 'closed']).optional(),
   adminNotes: z.string().trim().max(2000).optional(),
-}).refine((value) => value.status !== undefined || value.adminNotes !== undefined, 'Provide a status or note');
+  followUpAt: z.preprocess(
+    (value) => value === '' || value == null ? null : value,
+    z.string().datetime().nullable().optional()
+  ),
+}).refine((value) => value.status !== undefined || value.adminNotes !== undefined || value.followUpAt !== undefined, 'Provide a status, note or follow-up date');
 
 const optionalUrl = z.string().trim().url('Enter a full link starting with https://').or(z.literal(''));
 
 export const settingsSchema = z.object({
   businessName: z.string().trim().min(2, 'Business name is required').max(80),
   tagline: z.string().trim().max(160).optional(),
+  heroHeading: z.string().trim().max(160).optional(),
+  heroDescription: z.string().trim().max(500).optional(),
+  footerText: z.string().trim().max(500).optional(),
+  promotionalText: z.string().trim().max(300).optional(),
   whatsappNumber: z
     .string()
     .trim()

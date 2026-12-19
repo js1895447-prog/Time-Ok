@@ -17,7 +17,12 @@ const ProductSchema = new Schema(
     description: { type: String, required: true, maxlength: 5000 },
     category: { type: Schema.Types.ObjectId, ref: 'Category', required: true, index: true },
     price: { type: Number, default: null, min: 0 },
+    cost: { type: Number, default: null, min: 0 },
     stock: { type: Number, default: 0, min: 0 },
+    lowStockThreshold: { type: Number, default: 5, min: 0, max: 1000000 },
+    status: { type: String, enum: ['active', 'draft', 'archived'], default: 'active', index: true },
+    seoTitle: { type: String, default: '', maxlength: 120 },
+    seoDescription: { type: String, default: '', maxlength: 300 },
     available: { type: Boolean, default: true, index: true },
     images: { type: [ImageSchema], default: [] },
     specifications: {

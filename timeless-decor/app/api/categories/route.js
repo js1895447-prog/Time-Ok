@@ -19,7 +19,7 @@ export async function GET() {
 
 export async function POST(request) {
   try {
-    const { error } = await requireAdmin();
+    const { error } = await requireAdmin({ roles: ['owner', 'manager'] });
     if (error) return error;
 
     const data = categorySchema.parse(await readJson(request));

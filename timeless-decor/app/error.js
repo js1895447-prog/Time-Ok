@@ -12,7 +12,7 @@ export default function GlobalError({ error, reset }) {
       <p className="eyebrow">Something went wrong</p>
       <h1 className="mt-4 text-4xl">We couldn’t load this page</h1>
       <p className="mt-4 max-w-md text-charcoal-soft">
-        Please try again in a moment. If the problem continues, the website owner should check the database connection.
+        An unexpected error interrupted this page. Please try again; if it continues, contact site support.
       </p>
       <div className="mt-8 flex gap-3">
         <button onClick={reset} className="btn-primary">

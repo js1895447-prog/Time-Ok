@@ -6,11 +6,24 @@ import { handleError, json, requireAdmin } from '@/lib/api';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request) {
   try {
     const { error } = await requireAdmin();
     if (error) return error;
     await connectDB();
+    const email = request.nextUrl.searchParams.get('email')?.trim().toLowerCase();
+    if (email) {
+      const enquiries = await Enquiry.find({ email }).sort({ createdAt: -1 }).limit(200).lean();
+      if (!enquiries.length) return json({ customer: null });
+      return json({
+        customer: {
+          name: enquiries[0].name,
+          email,
+          phone: enquiries.find((item) => item.phone)?.phone || '',
+          enquiries: plain(enquiries),
+        },
+      });
+    }
     const customers = await Enquiry.aggregate([
       { $match: { email: { $ne: '' } } },
       {
