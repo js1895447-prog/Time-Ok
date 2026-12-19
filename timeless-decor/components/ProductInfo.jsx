@@ -5,11 +5,12 @@ import Link from 'next/link';
 import { MessageCircle } from 'lucide-react';
 import { formatPrice } from '@/lib/format';
 import { enquiryHref } from '@/lib/whatsapp';
+import WishlistButton from '@/components/WishlistButton';
 
 function Chips({ label, options, value, onChange }) {
   if (!options?.length) return null;
   return (
-    <div>
+    <div className="lg:pt-2">
       <p className="label">
         {label}
         {value && <span className="ml-2 normal-case tracking-normal text-charcoal">{value}</span>}
@@ -57,8 +58,19 @@ export default function ProductInfo({ product, wa }) {
           {product.category.name}
         </Link>
       )}
-      <h1 className="mt-3 text-4xl leading-tight sm:text-5xl">{product.name}</h1>
-      {price ? <p className="mt-4 font-serif text-3xl text-bronze">{price}</p> : <p className="mt-4 text-sm text-charcoal-soft">Price on request</p>}
+      <div className="mt-4 flex items-start justify-between gap-5">
+        <h1 className="max-w-xl text-[3rem] leading-[0.98] sm:text-[4.25rem]">{product.name}</h1>
+        <WishlistButton productId={String(product._id)} className="shrink-0" />
+      </div>
+      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-sand pb-6">
+        {product.modelNumber && <p className="text-[0.62rem] uppercase tracking-[0.18em] text-charcoal-soft">Model {product.modelNumber}</p>}
+        {product.available === false || (product.stock !== undefined && product.stock <= 0) ? (
+          <p className="text-[0.62rem] uppercase tracking-[0.18em] text-red-700">Out of stock</p>
+        ) : (
+          <p className="text-[0.62rem] uppercase tracking-[0.18em] text-bronze-dark">Available</p>
+        )}
+      </div>
+      {price ? <p className="mt-6 font-serif text-4xl text-bronze">{price}</p> : <p className="mt-6 text-sm text-charcoal-soft">Price on request</p>}
 
       {product.shortDescription && <p className="mt-5 text-lg leading-relaxed text-charcoal-soft">{product.shortDescription}</p>}
 

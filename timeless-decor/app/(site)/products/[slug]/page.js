@@ -4,6 +4,9 @@ import ProductGallery from '@/components/ProductGallery';
 import ProductInfo from '@/components/ProductInfo';
 import ProductCard from '@/components/ProductCard';
 import Reveal from '@/components/Reveal';
+import ProductViewTracker from '@/components/ProductViewTracker';
+import ProductReviews from '@/components/ProductReviews';
+import WallPreview from '@/components/WallPreview';
 import { getProductBySlug, getRelatedProducts, getSettings } from '@/lib/data';
 
 export const dynamic = 'force-dynamic';
@@ -53,9 +56,10 @@ export default async function ProductPage({ params }) {
 
   return (
     <article>
+      <ProductViewTracker productId={String(product._id)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
 
-      <nav aria-label="Breadcrumb" className="container-x pt-8 text-xs uppercase tracking-[0.16em] text-charcoal-soft">
+      <nav aria-label="Breadcrumb" className="container-x pt-7 text-[0.62rem] uppercase tracking-[0.16em] text-charcoal-soft">
         <ol className="flex flex-wrap items-center gap-2">
           <li>
             <Link href="/" className="hover:text-bronze">
@@ -85,7 +89,7 @@ export default async function ProductPage({ params }) {
         </ol>
       </nav>
 
-      <div className="container-x grid gap-10 py-10 lg:grid-cols-2 lg:gap-16 lg:py-14">
+      <div className="container-x grid gap-10 border-b border-sand py-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16 lg:py-16">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <ProductGallery images={product.images} name={product.name} />
         </div>
@@ -113,6 +117,8 @@ export default async function ProductPage({ params }) {
           </div>
         </section>
       )}
+      <ProductReviews product={product} />
+      <WallPreview product={product} />
     </article>
   );
 }

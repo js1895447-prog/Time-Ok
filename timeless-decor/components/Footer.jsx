@@ -30,8 +30,8 @@ export default function Footer({ settings }) {
   ].filter((s) => social?.[s.key]);
 
   return (
-    <footer className="bg-charcoal text-ivory/80">
-      <div className="container-x grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="bg-cocoa text-ivory/80">
+      <div className="container-x grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.7fr_1fr_1fr]">
         <div className="lg:col-span-1">
           <Link href="/" aria-label={`${businessName} home`}>
             <Logo name={businessName} light />

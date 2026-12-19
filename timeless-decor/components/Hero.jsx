@@ -13,19 +13,20 @@ export default function Hero({ image }) {
   return (
     <section
       aria-labelledby="hero-title"
-      className={`relative isolate flex min-h-[78vh] items-center overflow-hidden ${hasImage ? 'bg-charcoal' : 'bg-cream'}`}
+      className={`relative isolate flex min-h-[82vh] items-center overflow-hidden ${hasImage ? 'bg-cocoa' : 'bg-cream'}`}
     >
       {hasImage ? (
         <>
           <Image
             src={image.url}
-            alt="An elegant living space styled with a designer wall clock"
+            alt="Featured Time OK wall decor"
             fill
             priority
             sizes="100vw"
             className="-z-20 object-cover"
           />
-          <div className="absolute inset-0 -z-10 bg-charcoal/45" aria-hidden="true" />
+          <div className="absolute inset-0 -z-10 bg-cocoa/50" aria-hidden="true" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-cocoa/75 via-cocoa/20 to-transparent" aria-hidden="true" />
         </>
       ) : (
         <svg
@@ -54,32 +55,34 @@ export default function Hero({ image }) {
         </svg>
       )}
 
-      <div className="container-x py-24">
-        <div className="max-w-2xl">
+      <div className="container-x py-20 sm:py-28">
+        <div className="max-w-[680px]">
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease }}
-            className={`eyebrow ${hasImage ? '!text-bronze-light' : ''}`}
+            className={`flex items-center gap-3 ${hasImage ? '!text-champagne' : '!text-bronze'}`}
           >
-            Wall clocks · Wall art · Home decor
+            <span className="h-px w-9 bg-current" />
+            Curated wall decor · Made for your home
           </motion.p>
           <motion.h1
             id="hero-title"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.1, ease }}
-            className={`mt-5 text-5xl leading-[1.05] sm:text-6xl lg:text-7xl ${hasImage ? 'text-white' : 'text-charcoal'}`}
+            className={`mt-7 font-serif text-[3.6rem] leading-[0.92] sm:text-7xl lg:text-[6.25rem] ${hasImage ? 'text-ivory' : 'text-cocoa'}`}
           >
-            Timeless Designs. Beautiful Living.
+            Presence,
+            <span className="block italic text-bronze-light">by design.</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.25, ease }}
-            className={`mt-6 max-w-xl text-lg leading-relaxed ${hasImage ? 'text-white/85' : 'text-charcoal-soft'}`}
+            className={`mt-7 max-w-xl text-base leading-7 sm:text-lg ${hasImage ? 'text-ivory/80' : 'text-charcoal-soft'}`}
           >
-            Discover elegant wall clocks and decorative pieces that transform your living spaces.
+            Discover statement wall clocks and illuminated art selected to give every room a considered sense of character.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 24 }}
@@ -87,8 +90,8 @@ export default function Hero({ image }) {
             transition={{ duration: 0.9, delay: 0.4, ease }}
             className="mt-10"
           >
-            <Link href="/collection" className={hasImage ? 'btn-bronze group' : 'btn-primary group'}>
-              Explore Collection
+            <Link href="/collection" className={hasImage ? 'btn bg-ivory text-cocoa hover:bg-champagne group' : 'btn-primary group'}>
+              Shop the collection
               <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
           </motion.div>

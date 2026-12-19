@@ -9,7 +9,7 @@ export default function AboutSection({ settings, showLink = true }) {
   return (
     <section id="about" aria-labelledby="about-title" className="section bg-ivory">
       <div className="container-x grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-        <Reveal className="relative aspect-[4/5] overflow-hidden bg-cream">
+        <Reveal className="relative aspect-[4/5] overflow-hidden border border-sand bg-cream">
           {aboutImage?.url ? (
             <Image
               src={aboutImage.url}

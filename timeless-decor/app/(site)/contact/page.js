@@ -16,10 +16,10 @@ export default async function ContactPage({ searchParams }) {
 
   return (
     <>
-      <header className="bg-cream/60 py-14 text-center sm:py-20">
+      <header className="bg-cream py-14 sm:py-20">
         <div className="container-x">
-          <p className="eyebrow">We’d love to hear from you</p>
-          <h1 className="mx-auto mt-4 max-w-3xl text-4xl leading-tight sm:text-5xl">Contact Us</h1>
+          <p className="eyebrow">Personal assistance</p>
+          <h1 className="mt-5 max-w-3xl text-5xl leading-[0.95] sm:text-7xl">Let’s find the right piece.</h1>
         </div>
       </header>
       <ContactSection

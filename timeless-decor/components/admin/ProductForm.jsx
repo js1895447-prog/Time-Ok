@@ -18,11 +18,16 @@ const csv = (s) =>
 function toForm(product) {
   return {
     name: product?.name || '',
+    modelNumber: product?.modelNumber || '',
     category: product?.category?._id || product?.category || '',
     price: product?.price ?? '',
+    stock: product?.stock ?? 0,
+    available: product?.available !== false,
     shortDescription: product?.shortDescription || '',
     description: product?.description || '',
     featured: Boolean(product?.featured),
+    bestseller: Boolean(product?.bestseller),
+    trending: Boolean(product?.trending),
     colors: (product?.colors || []).join(', '),
     sizes: (product?.sizes || []).join(', '),
     specifications: product?.specifications?.length ? product.specifications.map((s) => ({ ...s })) : [],
@@ -65,11 +70,16 @@ export default function ProductForm({ product = null }) {
     setErrors({});
     const payload = {
       name: form.name,
+      modelNumber: form.modelNumber,
       category: form.category,
       price: form.price,
+      stock: form.stock,
+      available: form.available,
       shortDescription: form.shortDescription,
       description: form.description,
       featured: form.featured,
+      bestseller: form.bestseller,
+      trending: form.trending,
       colors: csv(form.colors),
       sizes: csv(form.sizes),
       specifications: form.specifications.filter((s) => s.label?.trim() && s.value?.trim()),
@@ -105,6 +115,12 @@ export default function ProductForm({ product = null }) {
           {err('name')}
         </div>
 
+        <div>
+          <label htmlFor="modelNumber" className="label">Model number</label>
+          <input id="modelNumber" className="input" value={form.modelNumber} onChange={(e) => set('modelNumber', e.target.value)} maxLength={60} placeholder="e.g. TOK-WC-102" />
+          {err('modelNumber')}
+        </div>
+
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="category" className="label">
@@ -135,6 +151,11 @@ export default function ProductForm({ product = null }) {
             </label>
             <input id="price" type="number" min="0" step="any" inputMode="decimal" className="input" value={form.price} onChange={(e) => set('price', e.target.value)} />
             {err('price')}
+          </div>
+          <div>
+            <label htmlFor="stock" className="label">Stock quantity</label>
+            <input id="stock" type="number" min="0" step="1" className="input" value={form.stock} onChange={(e) => set('stock', e.target.value)} />
+            {err('stock')}
           </div>
         </div>
 
@@ -170,6 +191,20 @@ export default function ProductForm({ product = null }) {
           />
           <span className="text-sm">Feature this product on the homepage</span>
         </label>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <label className="flex cursor-pointer items-center gap-3">
+            <input type="checkbox" checked={form.available} onChange={(e) => set('available', e.target.checked)} className="h-4 w-4 accent-[#A67C52]" />
+            <span className="text-sm">Available</span>
+          </label>
+          <label className="flex cursor-pointer items-center gap-3">
+            <input type="checkbox" checked={form.bestseller} onChange={(e) => set('bestseller', e.target.checked)} className="h-4 w-4 accent-[#A67C52]" />
+            <span className="text-sm">Best seller</span>
+          </label>
+          <label className="flex cursor-pointer items-center gap-3">
+            <input type="checkbox" checked={form.trending} onChange={(e) => set('trending', e.target.checked)} className="h-4 w-4 accent-[#A67C52]" />
+            <span className="text-sm">Trending</span>
+          </label>
+        </div>
       </section>
 
       <section className="card-admin space-y-4">

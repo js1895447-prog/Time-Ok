@@ -14,9 +14,9 @@ export async function PATCH(request, { params }) {
     const { id } = await params;
     if (!isObjectId(id)) return json({ error: 'Enquiry not found.' }, 404);
 
-    const { status } = enquiryStatusSchema.parse(await readJson(request));
+    const update = enquiryStatusSchema.parse(await readJson(request));
     await connectDB();
-    const enquiry = await Enquiry.findByIdAndUpdate(id, { status }, { new: true });
+    const enquiry = await Enquiry.findByIdAndUpdate(id, update, { new: true, runValidators: true });
     if (!enquiry) return json({ error: 'Enquiry not found.' }, 404);
     return json({ enquiry: plain(enquiry) });
   } catch (err) {

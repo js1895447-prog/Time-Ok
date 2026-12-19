@@ -44,15 +44,29 @@ const SORTS = {
   'price-asc': { price: 1, createdAt: -1 },
   'price-desc': { price: -1, createdAt: -1 },
   'name-asc': { name: 1 },
+  popularity: { views: -1, createdAt: -1 },
 };
 
-export async function listProducts({ q, category, group, sort = 'newest', page = 1, limit = 12, featured } = {}) {
+export async function listProducts({
+  q,
+  category,
+  group,
+  sort = 'newest',
+  page = 1,
+  limit = 12,
+  featured,
+  bestseller,
+  trending,
+  minPrice,
+  maxPrice,
+  ids,
+} = {}) {
   await connectDB();
   const filter = {};
 
   if (q && q.trim()) {
     const rx = new RegExp(escapeRegex(q.trim().slice(0, 80)), 'i');
-    filter.$or = [{ name: rx }, { description: rx }, { shortDescription: rx }];
+    filter.$or = [{ name: rx }, { modelNumber: rx }, { description: rx }, { shortDescription: rx }];
   }
 
   let categoryIds = null;
@@ -64,7 +78,19 @@ export async function listProducts({ q, category, group, sort = 'newest', page =
     categoryIds = cs.map((c) => c._id);
   }
   if (categoryIds) filter.category = { $in: categoryIds };
+  if (Array.isArray(ids) && ids.length) {
+    const objectIds = ids.filter((id) => /^[a-f\d]{24}$/i.test(String(id))).map((id) => id);
+    filter._id = { $in: objectIds };
+  }
   if (featured) filter.featured = true;
+  if (bestseller) filter.bestseller = true;
+  if (trending) filter.trending = true;
+
+  if (minPrice != null || maxPrice != null) {
+    filter.price = {};
+    if (minPrice != null) filter.price.$gte = minPrice;
+    if (maxPrice != null) filter.price.$lte = maxPrice;
+  }
 
   const pageNum = Math.max(1, parseInt(page, 10) || 1);
   const perPage = Math.min(100, Math.max(1, parseInt(limit, 10) || 12));

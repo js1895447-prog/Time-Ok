@@ -15,12 +15,17 @@ export default async function AboutPage() {
   const settings = await getSettings();
   return (
     <>
-      <header className="bg-cream/60 py-16 text-center sm:py-24">
-        <div className="container-x">
-          <p className="eyebrow">About us</p>
-          <h1 className="mx-auto mt-4 max-w-3xl text-4xl leading-tight sm:text-5xl lg:text-6xl">
-            Designs that stay beautiful, season after season
-          </h1>
+      <header className="bg-cream py-16 sm:py-24">
+        <div className="container-x grid items-end gap-8 lg:grid-cols-[1fr_0.45fr]">
+          <div>
+            <p className="eyebrow">The Time OK story</p>
+            <h1 className="mt-5 max-w-4xl text-5xl leading-[0.95] sm:text-7xl lg:text-[6.5rem]">
+              Good taste has a lasting presence.
+            </h1>
+          </div>
+          <p className="mb-2 max-w-md text-base leading-7 text-charcoal-soft">
+            A family-led collection shaped by craftsmanship, meaningful detail and the quiet confidence of a well-appointed home.
+          </p>
         </div>
       </header>
       <AboutSection settings={settings} showLink={false} />

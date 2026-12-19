@@ -10,6 +10,7 @@ const SORT_OPTIONS = [
   { value: 'price-asc', label: 'Price: low to high' },
   { value: 'price-desc', label: 'Price: high to low' },
   { value: 'name-asc', label: 'Name: A to Z' },
+  { value: 'popularity', label: 'Most viewed' },
 ];
 
 /** Filters live in the URL, so the server renders results from the database and links are shareable. */
@@ -23,6 +24,8 @@ export default function CollectionFilters({ categories }) {
 
   const activeCategory = params.get('category') || '';
   const activeGroup = params.get('group') || '';
+  const minPrice = params.get('minPrice') || '';
+  const maxPrice = params.get('maxPrice') || '';
   const sort = params.get('sort') || 'newest';
 
   // keep the input in sync when the URL changes elsewhere (e.g. header search)
@@ -47,14 +50,14 @@ export default function CollectionFilters({ categories }) {
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const pill = (active) =>
-    `whitespace-nowrap border px-4 py-2 text-xs uppercase tracking-[0.16em] transition-colors ${
-      active ? 'border-charcoal bg-charcoal text-ivory' : 'border-sand bg-white text-charcoal hover:border-bronze hover:text-bronze'
+    `whitespace-nowrap border px-4 py-2.5 text-[0.62rem] uppercase tracking-[0.16em] transition-colors ${
+      active ? 'border-cocoa bg-cocoa text-ivory' : 'border-sand bg-ivory text-cocoa hover:border-bronze hover:text-bronze'
     }`;
 
-  const hasFilters = activeCategory || activeGroup || q;
+  const hasFilters = activeCategory || activeGroup || q || minPrice || maxPrice;
 
   return (
-    <div className="space-y-6">
+    <div className="border-y border-sand py-5">
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
           <label htmlFor="collection-search" className="sr-only">
@@ -89,7 +92,7 @@ export default function CollectionFilters({ categories }) {
         </div>
       </div>
 
-      <div className="-mx-5 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0">
+      <div className="-mx-5 mt-5 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0">
         <div className="flex gap-2 sm:flex-wrap" role="group" aria-label="Filter by category">
           <button type="button" onClick={() => update({ category: '', group: '' })} className={pill(!activeCategory && !activeGroup)}>
             All
@@ -121,18 +124,45 @@ export default function CollectionFilters({ categories }) {
         </div>
       </div>
 
-      {hasFilters && (
-        <button
-          type="button"
-          onClick={() => {
-            setQ('');
-            startTransition(() => router.push(pathname, { scroll: false }));
-          }}
-          className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] text-bronze hover:text-bronze-dark"
-        >
-          <X size={14} /> Clear filters
-        </button>
-      )}
+      <div className="mt-5 grid gap-3 border-t border-sand/70 pt-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+        <div>
+          <label htmlFor="min-price" className="label">Minimum price</label>
+          <input
+            id="min-price"
+            type="number"
+            min="0"
+            value={minPrice}
+            onChange={(e) => update({ minPrice: e.target.value })}
+            className="input"
+            placeholder="0"
+          />
+        </div>
+        <div>
+          <label htmlFor="max-price" className="label">Maximum price</label>
+          <input
+            id="max-price"
+            type="number"
+            min="0"
+            value={maxPrice}
+            onChange={(e) => update({ maxPrice: e.target.value })}
+            className="input"
+            placeholder="Any"
+          />
+        </div>
+        {hasFilters && (
+          <button
+            type="button"
+            onClick={() => {
+              setQ('');
+              startTransition(() => router.push(pathname, { scroll: false }));
+            }}
+            className="inline-flex min-h-12 items-center justify-center gap-1.5 border border-sand px-4 text-xs uppercase tracking-[0.16em] text-bronze hover:border-bronze"
+          >
+            <X size={14} /> Clear all
+          </button>
+        )}
+      </div>
+
     </div>
   );
 }

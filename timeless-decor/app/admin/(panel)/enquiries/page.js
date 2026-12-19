@@ -61,6 +61,20 @@ export default function AdminEnquiriesPage() {
     } finally {
       setBusyId('');
     }
+
+    async function setNotes(e) {
+      const adminNotes = window.prompt('Follow-up notes', e.adminNotes || '');
+      if (adminNotes === null) return;
+      setBusyId(e._id);
+      try {
+        await api(`/api/enquiries/${e._id}`, { method: 'PATCH', body: { adminNotes } });
+        await load();
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setBusyId('');
+      }
+    }
   }
 
   const counts = data?.counts || {};
@@ -125,6 +139,11 @@ export default function AdminEnquiriesPage() {
                 </div>
 
                 <p className="mt-4 whitespace-pre-line text-sm leading-relaxed">{e.message}</p>
+                {e.adminNotes && (
+                  <p className="mt-3 border-l-2 border-bronze bg-cream px-3 py-2 text-xs text-charcoal-soft">
+                    Follow-up: {e.adminNotes}
+                  </p>
+                )}
 
                 <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-sand pt-4 text-sm">
                   <a href={`mailto:${e.email}`} className="btn-outline btn-sm gap-1.5">
@@ -156,6 +175,9 @@ export default function AdminEnquiriesPage() {
                       Mark new
                     </button>
                   )}
+                  <button type="button" disabled={busyId === e._id} onClick={() => setNotes(e)} className="btn-outline btn-sm">
+                    Follow-up note
+                  </button>
                   <button type="button" disabled={busyId === e._id} onClick={() => remove(e)} className="p-2 hover:text-red-700 disabled:opacity-50" aria-label={`Delete enquiry from ${e.name}`}>
                     <Trash2 size={17} />
                   </button>

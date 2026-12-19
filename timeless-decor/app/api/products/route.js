@@ -14,6 +14,32 @@ export const dynamic = 'force-dynamic';
 export async function GET(request) {
   try {
     const sp = request.nextUrl.searchParams;
+    if (sp.get('suggest') === 'true') {
+      const q = (sp.get('q') || '').trim().slice(0, 80);
+      if (!q) return json({ suggestions: [] });
+      await connectDB();
+      const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      const [products, categories] = await Promise.all([
+        Product.find({ $or: [{ name: rx }, { modelNumber: rx }] })
+          .select('name slug modelNumber price images')
+          .sort({ views: -1, createdAt: -1 })
+          .limit(6)
+          .lean(),
+        Category.find({ name: rx }).select('name slug').limit(3).lean(),
+      ]);
+      return json({
+        suggestions: [
+          ...categories.map((c) => ({ type: 'category', name: c.name, href: `/collection?category=${c.slug}` })),
+          ...plain(products).map((p) => ({
+            type: 'product',
+            name: p.name,
+            modelNumber: p.modelNumber || '',
+            href: `/products/${p.slug}`,
+            image: p.images?.[0]?.url || null,
+          })),
+        ],
+      });
+    }
     const result = await listProducts({
       q: sp.get('q') || '',
       category: sp.get('category') || '',
@@ -22,6 +48,11 @@ export async function GET(request) {
       page: sp.get('page') || 1,
       limit: sp.get('limit') || 12,
       featured: sp.get('featured') === 'true',
+      bestseller: sp.get('bestseller') === 'true',
+      trending: sp.get('trending') === 'true',
+      minPrice: sp.get('minPrice') ? Number(sp.get('minPrice')) : undefined,
+      maxPrice: sp.get('maxPrice') ? Number(sp.get('maxPrice')) : undefined,
+      ids: sp.get('ids') ? sp.get('ids').split(',').filter(Boolean) : undefined,
     });
     return json(result);
   } catch (err) {

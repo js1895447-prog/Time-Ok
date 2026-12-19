@@ -117,6 +117,7 @@ export default function AdminProductsPage() {
                   <th className="px-4 py-3 font-medium">Product</th>
                   <th className="px-4 py-3 font-medium">Category</th>
                   <th className="px-4 py-3 font-medium">Price</th>
+                  <th className="px-4 py-3 font-medium">Inventory</th>
                   <th className="px-4 py-3 text-center font-medium">Featured</th>
                   <th className="px-4 py-3 text-right font-medium">Actions</th>
                 </tr>
@@ -137,6 +138,17 @@ export default function AdminProductsPage() {
                     </td>
                     <td className="px-4 py-3 text-charcoal-soft">{p.category?.name || '—'}</td>
                     <td className="px-4 py-3">{formatPrice(p.price, currency) || <span className="text-charcoal-soft">On request</span>}</td>
+                    <td className="px-4 py-3">
+                      {p.available === false ? (
+                        <span className="text-xs uppercase tracking-wider text-red-700">Unavailable</span>
+                      ) : (p.stock || 0) <= 0 ? (
+                        <span className="text-xs uppercase tracking-wider text-red-700">Out of stock</span>
+                      ) : (p.stock || 0) <= 5 ? (
+                        <span className="text-xs uppercase tracking-wider text-amber-700">Low · {p.stock}</span>
+                      ) : (
+                        <span className="text-xs text-charcoal-soft">{p.stock} in stock</span>
+                      )}
+                    </td>
                     <td className="px-4 py-3 text-center">
                       <button
                         type="button"

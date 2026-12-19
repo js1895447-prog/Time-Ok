@@ -6,6 +6,8 @@ module.exports = {
       colors: {
         ivory: '#FAF7F2',
         cream: '#F2EBDF',
+        champagne: '#DCC7A1',
+        cocoa: '#3A3028',
         sand: '#E3D8C6',
         charcoal: { DEFAULT: '#2B2B2B', soft: '#5C574F' },
         bronze: { DEFAULT: '#A67C52', dark: '#8A6340', light: '#C9A66B' },

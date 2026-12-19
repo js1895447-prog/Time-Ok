@@ -9,6 +9,7 @@ export default function ProductGallery({ images, name }) {
   const [active, setActive] = useState(0);
   const [origin, setOrigin] = useState('50% 50%');
   const [zoom, setZoom] = useState(false);
+  const [dragStart, setDragStart] = useState(null);
   const list = images?.length ? images : [];
   const current = list[active];
 
@@ -17,14 +18,37 @@ export default function ProductGallery({ images, name }) {
     setOrigin(`${((e.clientX - rect.left) / rect.width) * 100}% ${((e.clientY - rect.top) / rect.height) * 100}%`);
   }
 
+  function onPointerDown(event) {
+    if (list.length < 3) return;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    setDragStart(event.clientX);
+  }
+
+  function onPointerUp(event) {
+    if (dragStart == null || list.length < 3) return;
+    const distance = event.clientX - dragStart;
+    if (Math.abs(distance) > 24) {
+      const direction = distance < 0 ? 1 : -1;
+      setActive((current) => (current + direction + list.length) % list.length);
+    }
+    setDragStart(null);
+  }
+
   return (
     <div>
       <div
-        className="relative aspect-square cursor-zoom-in overflow-hidden bg-cream"
+        className="relative aspect-[5/6] cursor-zoom-in overflow-hidden border border-sand/70 bg-cream"
         onMouseEnter={() => setZoom(true)}
         onMouseLeave={() => setZoom(false)}
         onMouseMove={onMove}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
       >
+        {list.length > 0 && (
+          <span className="absolute left-4 top-4 z-10 border border-sand/80 bg-ivory/90 px-3 py-1.5 text-[0.58rem] uppercase tracking-[0.16em] text-cocoa">
+            {String(active + 1).padStart(2, '0')} / {String(list.length).padStart(2, '0')}
+          </span>
+        )}
         <AnimatePresence mode="wait">
           <motion.div
             key={current?.url || 'empty'}
@@ -50,6 +74,23 @@ export default function ProductGallery({ images, name }) {
           </motion.div>
         </AnimatePresence>
       </div>
+
+      {list.length > 1 && (
+        <div className="mt-3 flex items-center justify-between gap-3">
+          {list.length >= 3 ? (
+            <p className="text-xs uppercase tracking-[0.16em] text-charcoal-soft">360 view · drag or use thumbnails</p>
+          ) : (
+            <p className="text-xs text-charcoal-soft">Multiple product views</p>
+          )}
+          <button
+            type="button"
+            onClick={() => setZoom((value) => !value)}
+            className="border border-sand px-3 py-2 text-xs uppercase tracking-wider text-charcoal hover:border-bronze"
+          >
+            {zoom ? 'Zoom out' : 'Zoom in'}
+          </button>
+        </div>
+      )}
 
       {list.length > 1 && (
         <ul className="mt-3 grid grid-cols-5 gap-3" aria-label="Product images">

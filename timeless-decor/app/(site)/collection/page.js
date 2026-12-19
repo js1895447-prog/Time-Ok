@@ -19,7 +19,7 @@ export async function generateMetadata({ searchParams }) {
 
 function pageHref(searchParams, page) {
   const p = new URLSearchParams();
-  ['q', 'category', 'group', 'sort'].forEach((k) => searchParams?.[k] && p.set(k, searchParams[k]));
+  ['q', 'category', 'group', 'sort', 'minPrice', 'maxPrice'].forEach((k) => searchParams?.[k] && p.set(k, searchParams[k]));
   if (page > 1) p.set('page', String(page));
   const qs = p.toString();
   return `/collection${qs ? `?${qs}` : ''}`;
@@ -38,6 +38,8 @@ export default async function CollectionPage({ searchParams }) {
       sort: str(searchParams?.sort) || 'newest',
       page: str(searchParams?.page) || 1,
       limit: 12,
+      minPrice: str(searchParams?.minPrice) ? Number(searchParams.minPrice) : undefined,
+      maxPrice: str(searchParams?.maxPrice) ? Number(searchParams.maxPrice) : undefined,
     }),
   ]);
 
@@ -53,13 +55,21 @@ export default async function CollectionPage({ searchParams }) {
 
   return (
     <>
-      <header className="bg-cream/60 py-14 text-center sm:py-20">
-        <div className="container-x">
-          <p className="eyebrow">{settings.businessName}</p>
-          <h1 className="mt-4 text-4xl sm:text-5xl lg:text-6xl">{heading}</h1>
-          <p className="mx-auto mt-5 max-w-xl text-charcoal-soft">
-            {activeCat?.description || 'Browse every piece in our collection. Tap a product for full details or enquire directly on WhatsApp.'}
-          </p>
+      <header className="relative overflow-hidden border-b border-sand bg-cream">
+        <div className="container-x grid min-h-[300px] items-center sm:min-h-[360px] lg:grid-cols-[1fr_0.78fr]">
+          <div className="py-14 lg:py-20">
+            <p className="eyebrow">{settings.businessName} · The collection</p>
+            <h1 className="mt-5 max-w-3xl text-5xl leading-[0.95] sm:text-7xl">{heading}</h1>
+            <p className="mt-6 max-w-xl text-base leading-7 text-charcoal-soft">
+              {activeCat?.description || 'Explore considered wall clocks and decorative pieces chosen for expressive, beautifully lived-in interiors.'}
+            </p>
+          </div>
+          {activeCat?.image?.url && (
+            <div className="absolute inset-y-0 right-0 hidden w-[38%] lg:block">
+              <img src={activeCat.image.url} alt="" className="h-full w-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-r from-cream via-cream/20 to-transparent" />
+            </div>
+          )}
         </div>
       </header>
 

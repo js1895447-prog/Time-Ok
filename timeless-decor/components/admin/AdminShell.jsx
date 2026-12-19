@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { ExternalLink, FolderTree, LayoutDashboard, LogOut, Mail, Menu, Package, Settings, X } from 'lucide-react';
+import { ExternalLink, FolderTree, LayoutDashboard, LogOut, Mail, Menu, Package, Settings, Star, Users, X } from 'lucide-react';
 import { api } from '@/lib/client-api';
 import Logo from '@/components/Logo';
 
@@ -12,6 +12,8 @@ const NAV = [
   { href: '/admin/products', label: 'Products', Icon: Package },
   { href: '/admin/categories', label: 'Categories', Icon: FolderTree },
   { href: '/admin/enquiries', label: 'Enquiries', Icon: Mail },
+  { href: '/admin/reviews', label: 'Reviews', Icon: Star },
+  { href: '/admin/customers', label: 'Customers', Icon: Users },
   { href: '/admin/settings', label: 'Settings', Icon: Settings },
 ];
 

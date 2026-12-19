@@ -22,10 +22,13 @@ const nullableNumber = (label) =>
 
 export const productSchema = z.object({
   name: z.string().trim().min(2, 'Product name is required').max(120, 'Keep the name under 120 characters'),
+  modelNumber: z.string().trim().max(60, 'Keep the model number under 60 characters').optional(),
   category: objectId,
   description: z.string().trim().min(10, 'Please add a description (at least 10 characters)').max(5000),
   shortDescription: z.string().trim().max(200, 'Keep the short description under 200 characters').optional(),
   price: nullableNumber('Price').optional(),
+  stock: z.preprocess((v) => (v === '' || v == null ? 0 : Number(v)), z.number().int().min(0).max(1000000)).optional(),
+  available: z.boolean().optional(),
   images: z.array(imageSchema).max(10, 'Maximum 10 images').optional(),
   specifications: z
     .array(
@@ -39,6 +42,8 @@ export const productSchema = z.object({
   colors: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
   sizes: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
   featured: z.boolean().optional(),
+  bestseller: z.boolean().optional(),
+  trending: z.boolean().optional(),
 });
 
 export const productUpdateSchema = productSchema.partial();
@@ -66,7 +71,10 @@ export const enquirySchema = z.object({
   productName: z.string().trim().max(150).optional(),
 });
 
-export const enquiryStatusSchema = z.object({ status: z.enum(['new', 'read', 'replied']) });
+export const enquiryStatusSchema = z.object({
+  status: z.enum(['new', 'read', 'replied']).optional(),
+  adminNotes: z.string().trim().max(2000).optional(),
+}).refine((value) => value.status !== undefined || value.adminNotes !== undefined, 'Provide a status or note');
 
 const optionalUrl = z.string().trim().url('Enter a full link starting with https://').or(z.literal(''));
 
@@ -107,4 +115,12 @@ export const loginSchema = z.object({
 export const passwordSchema = z.object({
   current: z.string().min(1, 'Enter your current password'),
   next: z.string().min(8, 'New password must be at least 8 characters').max(100),
+});
+
+export const reviewSchema = z.object({
+  productId: objectId,
+  name: z.string().trim().min(2, 'Please enter your name').max(80),
+  email: z.string().trim().email('Please enter a valid email address').max(120),
+  rating: z.number().int().min(1).max(5),
+  comment: z.string().trim().min(10, 'Please write at least 10 characters').max(2000),
 });

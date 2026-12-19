@@ -13,12 +13,15 @@ export const metadata = { title: 'Dashboard' };
 
 export default async function DashboardPage() {
   await connectDB();
-  const [products, featured, categories, newEnquiries, recent] = await Promise.all([
+  const [products, featured, categories, newEnquiries, recent, viewTotal, mostViewed, lowStock] = await Promise.all([
     Product.countDocuments(),
     Product.countDocuments({ featured: true }),
     Category.countDocuments(),
     Enquiry.countDocuments({ status: 'new' }),
     Enquiry.find().sort({ createdAt: -1 }).limit(5).lean(),
+    Product.aggregate([{ $group: { _id: null, views: { $sum: '$views' } } }]),
+    Product.find().sort({ views: -1 }).limit(5).select('name views price').populate('category', 'name').lean(),
+    Product.countDocuments({ available: true, stock: { $lte: 5 } }),
   ]);
 
   const stats = [
@@ -26,9 +29,12 @@ export default async function DashboardPage() {
     { label: 'Featured', value: featured, Icon: Star, href: '/admin/products' },
     { label: 'Categories', value: categories, Icon: FolderTree, href: '/admin/categories' },
     { label: 'New enquiries', value: newEnquiries, Icon: Mail, href: '/admin/enquiries' },
+    { label: 'Product views', value: viewTotal[0]?.views || 0, Icon: Eye, href: '/admin/products' },
+    { label: 'Low stock', value: lowStock, Icon: Package, href: '/admin/products' },
   ];
 
   const enquiries = plain(recent);
+  const viewedProducts = plain(mostViewed);
 
   return (
     <>
@@ -83,6 +89,19 @@ export default async function DashboardPage() {
           </ul>
         )}
       </section>
+      {viewedProducts.length > 0 && (
+        <section className="card-admin mt-8">
+          <h2 className="text-2xl">Most-viewed products</h2>
+          <ul className="mt-4 divide-y divide-sand">
+            {viewedProducts.map((product) => (
+              <li key={product._id} className="flex items-center justify-between gap-4 py-3">
+                <span className="text-sm">{product.name}</span>
+                <span className="text-xs uppercase tracking-wider text-charcoal-soft">{product.views || 0} views</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }

@@ -11,6 +11,7 @@ const EnquirySchema = new Schema(
     product: { type: Schema.Types.ObjectId, ref: 'Product', default: null },
     productName: { type: String, default: '' },
     status: { type: String, enum: ['new', 'read', 'replied'], default: 'new', index: true },
+    adminNotes: { type: String, default: '', maxlength: 2000 },
   },
   { timestamps: true }
 );

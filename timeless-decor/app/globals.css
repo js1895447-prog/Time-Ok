@@ -7,7 +7,7 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-ivory text-charcoal font-sans antialiased;
+    @apply bg-ivory text-cocoa font-sans antialiased;
   }
   h1,
   h2,
@@ -30,34 +30,34 @@
 
 @layer components {
   .container-x {
-    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
+    @apply mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-12 xl:px-16;
   }
   .section {
-    @apply py-16 sm:py-24;
+    @apply py-16 sm:py-20 lg:py-28;
   }
   .eyebrow {
-    @apply text-xs font-medium uppercase tracking-[0.28em] text-bronze;
+    @apply text-[0.68rem] font-medium uppercase tracking-[0.32em] text-bronze;
   }
   .section-title {
-    @apply mt-3 text-3xl sm:text-4xl lg:text-[2.75rem] leading-tight;
+    @apply mt-3 font-serif text-[2.35rem] leading-[0.98] sm:text-5xl lg:text-[3.75rem];
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-none px-7 py-3.5 text-sm font-medium uppercase tracking-[0.14em] transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-none px-6 text-[0.68rem] font-medium uppercase tracking-[0.18em] transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-primary {
-    @apply btn bg-charcoal text-ivory hover:bg-bronze;
+    @apply btn bg-cocoa text-ivory hover:bg-bronze-dark;
   }
   .btn-bronze {
-    @apply btn bg-bronze text-white hover:bg-bronze-dark;
+    @apply btn bg-bronze text-white hover:bg-cocoa;
   }
   .btn-outline {
-    @apply btn border border-charcoal/70 text-charcoal hover:border-bronze hover:bg-bronze hover:text-white;
+    @apply btn border border-cocoa/30 text-cocoa hover:border-cocoa hover:bg-cocoa hover:text-ivory;
   }
   .btn-sm {
-    @apply px-4 py-2.5 text-xs;
+    @apply min-h-10 px-4 text-[0.62rem];
   }
   .input {
-    @apply w-full border border-sand bg-white px-4 py-3 text-sm text-charcoal placeholder:text-charcoal-soft/60 transition-colors focus:border-bronze focus:outline-none focus:ring-1 focus:ring-bronze;
+    @apply w-full rounded-none border border-sand bg-white px-4 py-3.5 text-sm text-cocoa placeholder:text-charcoal-soft/60 transition-colors focus:border-bronze focus:outline-none focus:ring-1 focus:ring-bronze;
   }
   .label {
     @apply mb-1.5 block text-xs font-medium uppercase tracking-wider text-charcoal-soft;

@@ -6,7 +6,7 @@ export default function FeaturedProducts({ products, wa }) {
   return (
     <section aria-labelledby="featured-title" className="section bg-cream/60">
       <div className="container-x">
-        <Reveal className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+        <Reveal className="flex flex-col items-start justify-between gap-6 border-b border-sand pb-6 sm:flex-row sm:items-end">
           <div>
             <p className="eyebrow">Hand-picked for you</p>
             <h2 id="featured-title" className="section-title">
